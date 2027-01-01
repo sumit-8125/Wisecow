@@ -5,7 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     SRVPORT=4499
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends bash fortune-mod cowsay netcat-openbsd ca-certificates \
+  && apt-get install -y --no-install-recommends bash fortune-mod fortunes-min cowsay netcat-openbsd ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 10001 wisecow \
     && useradd --system --uid 10001 --gid 10001 --home-dir /app --no-create-home wisecow
