@@ -1,0 +1,72 @@
+name: Build and publish Wisecow image
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-push-update-gitops:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout application repository
+        uses: actions/checkout@v4
+
+      - name: Set image tag
+        id: meta
+        run: echo "tag=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:${{ steps.meta.outputs.tag }}
+
+      - name: Checkout GitOps repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.GITOPS_REPOSITORY }}
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+
+      - name: Update image tag in GitOps values
+        env:
+          IMAGE_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          path = Path("gitops/apps/wisecow/values.yaml")
+          data = path.read_text()
+          data, count = re.subn(r'(?m)^(\s*tag:\s*).+$', r'\g<1>' + os.environ["IMAGE_TAG"], data, count=1)
+          if count != 1:
+              raise SystemExit("Could not find image.tag in GitOps values.yaml")
+          path.write_text(data)
+          PY
+
+      - name: Commit and push GitOps change
+        working-directory: gitops
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/wisecow/values.yaml
+          if git diff --cached --quiet; then
+            echo "No GitOps change to commit."
+            exit 0
+          fi
+          git commit -m "chore(wisecow): deploy image ${GITHUB_SHA::12}"
+          git push
