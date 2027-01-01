@@ -5,7 +5,7 @@ Bash web app (`fortune` + `cowsay` + `netcat-openbsd`) on port `4499`, packaged 
 ## Run locally
 
 ```bash
-sudo apt update && sudo apt install -y fortune-mod cowsay netcat-openbsd curl
+sudo apt update && sudo apt install -y fortune-mod fortunes-min cowsay netcat-openbsd curl
 chmod +x wisecow.sh
 ./wisecow.sh
 ```
@@ -25,7 +25,7 @@ docker stop wisecow
 helm lint ./helm/wisecow
 helm template wisecow ./helm/wisecow
 helm upgrade --install wisecow ./helm/wisecow -n wisecow --create-namespace
-kubectl -n wisecow port-forward svc/wisecow 8080:80
+kubectl -n wisecow port-forward svc/wisecow-wisecow 8080:80
 ```
 
 Probes use TCP since the app doesn't expose `/health`.
@@ -48,11 +48,12 @@ Auto-sync, prune, and self-heal are enabled.
 
 ## TLS
 
-Ingress and TLS are disabled by default. Once `ingress-nginx`, `cert-manager`, a `ClusterIssuer`, and DNS are ready, enable them in `gitops/values.yaml`.
+Ingress (`ingress-nginx`) and TLS (`cert-manager` + `letsencrypt-prod`) are enabled in `gitops/values.yaml` and served at `https://wisecow.cloudwithsumit.online`.
 
 ## Scripts
 
 ```bash
+chmod +x scripts/*.sh
 ./scripts/system_health.sh
-./scripts/app_health_check.sh http://localhost:4499
+./scripts/app_health_check.sh https://wisecow.cloudwithsumit.online
 ```
