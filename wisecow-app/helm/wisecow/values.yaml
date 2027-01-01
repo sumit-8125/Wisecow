@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: YOUR_DOCKERHUB_USERNAME/wisecow
+  repository: ghcr.io/sumit-8125/wisecow
   tag: latest
   pullPolicy: IfNotPresent
 

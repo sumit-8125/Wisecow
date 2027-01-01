@@ -32,10 +32,10 @@ Probes use TCP since the app doesn't serve `/health`.
 
 ## CI/CD
 
-Push to `main` builds and pushes `<DOCKERHUB_USERNAME>/wisecow:<short-sha>`, then updates the image tag in the GitOps repo.
+Push to `main` builds and pushes `ghcr.io/<owner>/wisecow:<short-sha>` using the built-in `GITHUB_TOKEN`, then updates the image tag in the GitOps repo.
 
 Required GitHub Actions settings:
-- Secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `GITOPS_TOKEN` (fine-grained PAT, Contents read/write on the GitOps repo)
+- Secret: `GITOPS_TOKEN` (fine-grained PAT, Contents read/write on the GitOps repo)
 - Variable: `GITOPS_REPOSITORY` (`OWNER/REPO`)
 
 ## TLS
