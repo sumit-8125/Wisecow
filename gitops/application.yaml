@@ -6,13 +6,13 @@ metadata:
 spec:
   project: default
   sources:
-    - repoURL: https://github.com/sumit-8125/wisecow-app.git
+    - repoURL: https://github.com/sumit-8125/Wisecow.git
       targetRevision: main
       path: helm/wisecow
       helm:
         valueFiles:
-          - $values/apps/wisecow/values.yaml
-    - repoURL: https://github.com/sumit-8125/wisecow-gitops.git
+          - $values/gitops/values.yaml
+    - repoURL: https://github.com/sumit-8125/Wisecow.git
       targetRevision: main
       ref: values
   destination:

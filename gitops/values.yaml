@@ -2,11 +2,8 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/sumit-8125/wisecow
-  tag: latest
+  tag: bootstrap
   pullPolicy: IfNotPresent
-
-nameOverride: ""
-fullnameOverride: ""
 
 service:
   type: ClusterIP
@@ -26,7 +23,7 @@ resources:
 ingress:
   enabled: false
   className: nginx
-  host: wisecow.example.com
+  host: wisecow.cloudwithsumit.online
   annotations: {}
   tls:
     enabled: false

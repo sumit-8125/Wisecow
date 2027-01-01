@@ -3,17 +3,19 @@ name: Build and publish Wisecow image
 on:
   push:
     branches: ["main"]
+    paths-ignore:
+      - "gitops/**"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 jobs:
   build-push-update-gitops:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout application repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set image metadata
@@ -40,13 +42,6 @@ jobs:
           tags: |
             ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
 
-      - name: Checkout GitOps repository
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ vars.GITOPS_REPOSITORY }}
-          token: ${{ secrets.GITOPS_TOKEN }}
-          path: gitops
-
       - name: Update image tag in GitOps values
         env:
           IMAGE_TAG: ${{ steps.meta.outputs.tag }}
@@ -54,7 +49,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import os, re
-          path = Path("gitops/apps/wisecow/values.yaml")
+          path = Path("gitops/values.yaml")
           data = path.read_text()
           data, count = re.subn(r'(?m)^(\s*tag:\s*).+$', r'\g<1>' + os.environ["IMAGE_TAG"], data, count=1)
           if count != 1:
@@ -63,14 +58,13 @@ jobs:
           PY
 
       - name: Commit and push GitOps change
-        working-directory: gitops
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps/wisecow/values.yaml
+          git add gitops/values.yaml
           if git diff --cached --quiet; then
             echo "No GitOps change to commit."
             exit 0
           fi
-          git commit -m "chore(wisecow): deploy image ${GITHUB_SHA::12}"
+          git commit -m "chore(wisecow): deploy image ${GITHUB_SHA::12} [skip ci]"
           git push
