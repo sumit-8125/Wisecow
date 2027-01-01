@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/sumit-8125/wisecow
-  tag: c35e586721c4
+  tag: b4621423a088
   pullPolicy: IfNotPresent
 
 service:
