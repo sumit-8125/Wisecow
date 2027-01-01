@@ -1,34 +1,25 @@
-# Wisecow GitOps repository
+# wisecow-gitops
 
-This repository stores the desired deployment values and Argo CD Application definition for Wisecow.
+Argo CD `Application` manifest and Helm values for Wisecow.
 
-## Before applying
-
-1. Replace `YOUR_GITHUB_OWNER` in `apps/wisecow/application.yaml`.
-2. Replace `YOUR_DOCKERHUB_USERNAME` in `apps/wisecow/values.yaml`.
-3. Confirm the application repository contains the Helm chart at `helm/wisecow`.
-4. Install Argo CD into the cluster.
-
-## Register the application
+## Deploy
 
 ```bash
 kubectl apply -f apps/wisecow/application.yaml
 ```
 
-Argo CD will use the Helm chart from the application repository and values from this repository. Automated sync, prune and self-heal are enabled.
+Auto-sync, prune, and self-heal are enabled. The Helm chart is sourced from the app repo at `helm/wisecow`.
 
-## TLS activation
+## Enabling TLS
 
-After installing ingress-nginx and cert-manager, update `apps/wisecow/values.yaml`:
+After installing `ingress-nginx`, `cert-manager`, and configuring a `ClusterIssuer` and DNS record, update `apps/wisecow/values.yaml`:
 
 ```yaml
 ingress:
   enabled: true
-  host: your-real-domain.example
+  host: wisecow.example.com
   tls:
     enabled: true
     secretName: wisecow-tls
     clusterIssuer: letsencrypt-prod
 ```
-
-Make sure the ClusterIssuer exists and DNS points to the ingress controller before enabling public Let's Encrypt issuance.
